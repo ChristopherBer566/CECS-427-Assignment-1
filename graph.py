@@ -6,6 +6,21 @@ import matplotlib.pyplot as plt
 import math
 # using this for command line arguments
 import sys
+from collections import deque
+
+
+# for reading a .gml file
+def read_gml_file(path: str) -> nx.Graph:
+    Graph = nx.read_gml(path)
+    if Graph.is_directed():
+        Graph = Graph.to_undirected()
+    return nx.relable_nodes(Graph, {n: str(n) for n in Graph.nodes()}, copy = True)
+
+# for writing a .gml file 
+def write_gml_file(G: nx.Graph, Path: str) -> None:
+    nx.write_gml(G, path)
+
+
 
 def main():
     parser = argparse.ArgumentParser(
