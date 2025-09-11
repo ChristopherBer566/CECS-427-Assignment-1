@@ -2,7 +2,10 @@
 import argparse
 import networkx as nx
 import matplotlib.pyplot as plt
-
+# Using this to have access to the math.log(n) function
+import math
+# using this for command line arguments
+import sys
 
 def main():
     parser = argparse.ArgumentParser(
