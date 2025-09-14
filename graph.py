@@ -1,4 +1,3 @@
-
 import argparse
 import networkx as nx
 import matplotlib.pyplot as plt
@@ -11,18 +10,91 @@ from collections import deque
 
 # for reading a .gml file
 def read_gml_file(path: str) -> nx.Graph:
-    Graph = nx.read_gml(path)
-    if Graph.is_directed():
-        Graph = Graph.to_undirected()
-    return nx.relable_nodes(Graph, {n: str(n) for n in Graph.nodes()}, copy = True)
+
+    G = nx.read_gml(path)
+
+    if G.is_directed():
+        G = G.to_undirected()
+
+    return nx.relabel_nodes(G, {n: str(n) for n in G.nodes()}, copy = True)
 
 # for writing a .gml file 
-def write_gml_file(G: nx.Graph, Path: str) -> None:
+def write_gml_file(G: nx.Graph, path: str) -> None:
     nx.write_gml(G, path)
 
+def create_random_graph(n: int, c: float) -> nx.Graph:
+    # defineing a equation to make a ER graph
+    p = ( c * math.log(n)) / n
+    
+    if n <= 0:
+        raise ValueError("n must be > 0")
+    
+    if n == 1:
+        G = nx.Graph()
+        G.add_node("0")
+        return G
+
+    p = max(0.0, min(1.0, p))
+    G = nx.gnp_random_graph(n, p, seed = 42, directed = False)
+    return nx.relabel_nodes(G, {i: str(i) for i in G.nodes()}, copy = True)
+
+def multi_BFS(G: nx.Graph, leafs):
+    leafs = [str(r) for r in leafs]
+    missing = [r for r in leafs if r not in G]
+
+    if missing:
+        print(f"[BFS] Leafs not in graph: {missing} ", file=sys.stderr )
+        return
+
+    for l in leafs:
+        distance = f"dist_{r}"
+        parrent = f"parrent_{r}"
+
+        for x in G.nodes():
+            G.nodes[x][distance] = -1
+            G.nodes[x][parrent] = ""
+
+        dq = deque([r])
+        G.nodes[r](distance) = 0
+
+        while dq:
+            x = dq.popleft()
+
+            for y in G.neigbors(x):
+
+                if G.nodes[y][distance] == -1:
+                    G.nodes[y][distance] = G.nodes[u][distance] + 1
+                    G.nodes[y][parrent] = x
+                    dq.append(y)
+
+
+
+
+
+# making command line reader / parser 
+def command_reader():
+    p = argparse.ArgumentParser(description= "Graph Operations")
+    p.add_argument("--input", type = str, help = "A Path to input .gml")
+    p.add_argument("--create_random_graph",type = float, nargs= 2, metavar = ("n" , "c"), help = "creates a ER graph using n nodes and p = ( c*ln(n) ) / n" ) 
+    p.add_argument("--multi_BFS", nargs="+", metavar="root", help="One or more root node lables for Bfs")
+    p.add_argument("--plot", action="store_true", help="Visualize Graph")
+    p.add_argument("--output", type=str, help="Path to output .gml")
+
+    return p
 
 
 def main():
+
+    parser = command_reader()
+    args = parser.parse_args()
+    
+
+
+
+
+
+
+
     parser = argparse.ArgumentParser(
         #description=""
     )
