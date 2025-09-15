@@ -115,11 +115,13 @@ def analyze(G: nx.Graph):
     print(f"  - average shortest path length that is the largest component:  {ave_short_path_len_long} " )
 
    
-
-
-     
-
-
+def plot_graph(G: nx.Graph, title="Graph"):
+    position = nx.spring_layout(G, seed=7)
+    plt.figure(figsizel=(8, 6))
+    nx.draw(G, position, with_labels=True, node_color="blue", node_size=700, font_size=10, font_weight="bold")
+    plt.title(title)
+    plt.axis("off")
+    plt.show()
 
 
 
