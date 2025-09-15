@@ -5,7 +5,10 @@ import matplotlib.pyplot as plt
 import math
 # using this for command line arguments
 import sys
+# Using thins module for the append function native
 from collections import deque
+
+from networkx.algorithms.components import is_connected
 
 
 # for reading a .gml file
@@ -21,6 +24,8 @@ def read_gml_file(path: str) -> nx.Graph:
 # for writing a .gml file 
 def write_gml_file(G: nx.Graph, path: str) -> None:
     nx.write_gml(G, path)
+
+
 
 def create_random_graph(n: int, c: float) -> nx.Graph:
     # defineing a equation to make a ER graph
@@ -38,6 +43,8 @@ def create_random_graph(n: int, c: float) -> nx.Graph:
     G = nx.gnp_random_graph(n, p, seed = 42, directed = False)
     return nx.relabel_nodes(G, {i: str(i) for i in G.nodes()}, copy = True)
 
+
+
 def multi_BFS(G: nx.Graph, leafs):
     leafs = [str(r) for r in leafs]
     missing = [r for r in leafs if r not in G]
@@ -47,25 +54,70 @@ def multi_BFS(G: nx.Graph, leafs):
         return
 
     for l in leafs:
-        distance = f"dist_{r}"
-        parrent = f"parrent_{r}"
+        distance = f"dist_{l}"
+        parent = f"parent_{l}"
 
         for x in G.nodes():
             G.nodes[x][distance] = -1
-            G.nodes[x][parrent] = ""
+            G.nodes[x][parent] = ""
 
-        dq = deque([r])
-        G.nodes[r](distance) = 0
+        dq = deque([l])
+        G.nodes[l][distance] = 0
 
         while dq:
             x = dq.popleft()
 
-            for y in G.neigbors(x):
+            for y in G.neighbors(x):
 
                 if G.nodes[y][distance] == -1:
-                    G.nodes[y][distance] = G.nodes[u][distance] + 1
-                    G.nodes[y][parrent] = x
+                    G.nodes[y][distance] = G.nodes[x][distance] + 1
+                    G.nodes[y][parent] = x
                     dq.append(y)
+
+
+def analyze(G: nx.Graph):
+    parts = list (nx.connected_components(G))
+
+    for part_id, parts in enumerate(parts):
+        for x in parts:
+            G.nodes[x]["part_id"] = part_id
+
+    isolated = [ y for y, z in G.degree() if z ==0]
+    
+    for y in G.nodes():
+        G.nodes[y]["is_isolated"] = (y in isolated)
+
+    contain_cycle = len(nx.cycle_basis(G)) > 0
+    density =  nx.density(G)
+
+    ave_short_path_len_all = None
+    ave_short_path_len_long = None
+    
+    if G.number_of_nodes() >= 2:
+        if nx.is_connected(G):
+            ave_short_path_len_all = nx.average_shortest_path_length(G)
+
+        else:
+            long_nodes = max(parts, key=len)
+            H = G.subgraph(long_nodes).copy()
+            if H.number_of_nodes() >= 2:
+                ave_short_path_len_all = nx.average_shortest_path_length(H)
+
+
+    print("[analyze] Summary: ")
+    print(f"  - Number of nodes:  {G.number_of_nodes()} " )
+    print(f"  - Number of edges:  {G.number_of_nodes() } ")
+    print(f"  - Number of components:  {len(parts) } ")
+    print(f"  - contains a cycle:  {contain_cycle} " )
+    print(f"  - Number of Isolated nodes:  {len(isolated)}   (isolated nodes:   {isolated})")
+    print(f"  - density:  {density} " )
+    print(f"  - average shortest path length that is connected:  {ave_short_path_len_all} " )
+    print(f"  - average shortest path length that is the largest component:  {ave_short_path_len_long} " )
+
+   
+
+
+     
 
 
 
