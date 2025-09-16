@@ -11,7 +11,7 @@ Important notes:
 * Python application was coded in Visual Studios community 2022 as the IDE (Integrated Development Environment)
 * Instructions will be done with the assumption that the user is:
 	- Visual Studios community 2022 and using the Developer command prompt
-	- has both networkx and matplotlib already installed in the environment
+	- has both networkx and matplotlib modules already installed in the environment
 
 User Instructions:
 1. Copy / download contents of the assignment folder
@@ -22,4 +22,5 @@ User Instructions:
 
 * This will create 200 node graph and save a final_graph.gml file in the same folder of graph.py
 5. To make graph.py read from a pre-defined .gml file issue command:
+
 	python ./graph.py --input data.gml --analyze --plot
